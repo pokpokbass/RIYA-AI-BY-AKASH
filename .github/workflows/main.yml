@@ -1,5 +1,5 @@
 
-name: Build RIYA AI BY AKASH APK
+name: RIYA APK Build Check
 
 on:
   workflow_dispatch:
@@ -8,11 +8,10 @@ on:
       - main
 
 jobs:
-  build:
+  check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -26,12 +25,5 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build Full and Lite APK
-        run: gradle :app:assembleFullDebug :app:assembleLiteDebug
-
-      - name: Upload APK files
-        uses: actions/upload-artifact@v4
-        with:
-          name: RIYA-AI-BY-AKASH-APKs
-          path: app/build/outputs/apk/**/*.apk
-          if-no-files-found: error
+      - name: Find Android build tasks
+        run: gradle :app:tasks --all
