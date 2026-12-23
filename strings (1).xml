@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">RIYA AI BY AKASH</string>
+    <string name="a11y_description">RIYA reads the screen, presses buttons, types text and scrolls when you ask. It does not record or save anything; the text of the screen goes to the AI only when you ask RIYA to read it.</string>
+    <string name="shortcut_call_short">Start call</string>
+    <string name="shortcut_call_long">Start a call with RIYA</string>
+    <string name="developer_credit">Developer AKASH</string>
+</resources>
