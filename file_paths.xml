@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Lets RIYA hand one file you asked for to another app (WhatsApp) for a single share. -->
+    <root-path name="storage" path="/" />
+</paths>
