@@ -1,0 +1,62 @@
+name: Build RIYA APKs (Full with Vision, Full without Vision, Lite)
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Signing key (stable, so updates install over the old app)
+        env:
+          KS_B64: ${{ secrets.SIGMA_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.SIGMA_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > app/sigma-release.jks
+            printf 'storeFile=sigma-release.jks\npassword=%s\nkeyAlias=sigma\n' "$KS_PASS" > keystore.properties
+            echo "Using the stable RIYA signing key."
+          else
+            echo "No signing secrets: using the debug key (uninstall the old app first)."
+          fi
+
+      - name: Unit tests
+        run: gradle testFullDebugUnitTest --no-daemon
+
+      # 1) Full with Vision (hand tracking) and Lite.
+      - name: Build Full (with Vision) and Lite
+        run: gradle assembleFullRelease assembleLiteRelease --no-daemon
+
+      - name: Collect those two
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/full/release/*.apk dist/RIYA-full-with-vision.apk
+          cp app/build/outputs/apk/lite/release/*.apk dist/RIYA-lite.apk
+
+      # 2) Full without Vision: about 16 MB smaller (no hand tracking library).
+      - name: Build Full without Vision
+        run: gradle assembleFullRelease -Pvision=false --no-daemon
+
+      - name: Collect the smaller one and show the sizes
+        run: |
+          cp app/build/outputs/apk/full/release/*.apk dist/RIYA-full-no-vision.apk
+          echo "### APK sizes" >> "$GITHUB_STEP_SUMMARY"
+          ls -lh dist | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: leo-apk
+          path: dist/*.apk
